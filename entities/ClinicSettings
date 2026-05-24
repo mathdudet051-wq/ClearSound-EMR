@@ -1,0 +1,65 @@
+{
+  "name": "ClinicSettings",
+  "type": "object",
+  "properties": {
+    "clinic_name": {
+      "type": "string",
+      "default": "ClearSound Hearing Center"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "booking_open": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether online booking is open"
+    },
+    "slot_duration_minutes": {
+      "type": "number",
+      "default": 30
+    },
+    "booking_days_ahead": {
+      "type": "number",
+      "default": 30
+    },
+    "work_start_hour": {
+      "type": "number",
+      "default": 8
+    },
+    "work_end_hour": {
+      "type": "number",
+      "default": 17
+    },
+    "work_days": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "0=Sun,1=Mon,...6=Sat. Default Mon-Fri",
+      "default": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "custom_roles": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Custom staff role names defined by the clinic admin",
+      "default": []
+    },
+    "admin_pin_required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether admins are also required to enter a PIN"
+    }
+  },
+  "required": []
+}

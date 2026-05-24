@@ -1,0 +1,45 @@
+{
+  "name": "ClinicalNote",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string"
+    },
+    "provider_email": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "appointment_id": {
+      "type": "string"
+    },
+    "note_type": {
+      "type": "string",
+      "enum": [
+        "progress",
+        "evaluation",
+        "fitting",
+        "adjustment",
+        "phone_call",
+        "general"
+      ],
+      "default": "general"
+    },
+    "content": {
+      "type": "string"
+    },
+    "audiogram_data": {
+      "type": "string",
+      "description": "JSON string of audiogram results"
+    },
+    "is_signed": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "patient_id",
+    "content"
+  ]
+}

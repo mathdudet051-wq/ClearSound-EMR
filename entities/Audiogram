@@ -1,0 +1,27 @@
+{
+  "name": "Audiogram",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string"
+    },
+    "appointment_id": {
+      "type": "string"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "test_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "right_ear": {
+      "type": "object",
+      "description": "Hz:dB pairs e.g. {250:20, 500:25, 1000:30, 2000:40, 4000:55, 8000:65}"
+    },
+    "left_ear": {
+      "type": "object",
+      "description": "Hz:dB pairs e.g. {250:25, 500:30, 1000:35, 2000:45, 4000:60, 8000:70}"
+    },
+    "notes": {
+      "type": "string"

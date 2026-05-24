@@ -1,0 +1,22 @@
+{
+  "name": "StaffPin",
+  "type": "object",
+  "properties": {
+    "user_email": {
+      "type": "string",
+      "description": "Staff member's email"
+    },
+    "pin_hash": {
+      "type": "string",
+      "description": "Simple hash of the PIN (not plain text)"
+    },
+    "set_by": {
+      "type": "string",
+      "description": "Email of admin who set this PIN"
+    }
+  },
+  "required": [
+    "user_email",
+    "pin_hash"
+  ]
+}

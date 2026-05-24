@@ -1,0 +1,88 @@
+{
+  "name": "Patient",
+  "type": "object",
+  "properties": {
+    "first_name": {
+      "type": "string",
+      "description": "Patient's first name"
+    },
+    "last_name": {
+      "type": "string",
+      "description": "Patient's last name"
+    },
+    "date_of_birth": {
+      "type": "string",
+      "format": "date"
+    },
+    "gender": {
+      "type": "string",
+      "enum": [
+        "male",
+        "female",
+        "other"
+      ]
+    },
+    "phone": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "address": {
+      "type": "string"
+    },
+    "insurance_provider": {
+      "type": "string"
+    },
+    "insurance_id": {
+      "type": "string"
+    },
+    "emergency_contact_name": {
+      "type": "string"
+    },
+    "emergency_contact_phone": {
+      "type": "string"
+    },
+    "primary_provider": {
+      "type": "string",
+      "description": "Assigned audiologist email"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "inactive",
+        "new"
+      ],
+      "default": "new"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "hearing_loss_type": {
+      "type": "string",
+      "default": "unknown"
+    },
+    "hearing_aid_brand": {
+      "type": "string"
+    },
+    "hearing_aid_model": {
+      "type": "string"
+    },
+    "last_visit_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "next_appointment": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "avatar_url": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "first_name",
+    "last_name"
+  ]
+}

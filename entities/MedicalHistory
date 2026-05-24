@@ -1,0 +1,76 @@
+{
+  "name": "MedicalHistory",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string",
+      "description": "Patient record ID"
+    },
+    "surgeries": {
+      "type": "array",
+      "description": "List of previous surgeries",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "year": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "allergies": {
+      "type": "array",
+      "description": "Known allergies",
+      "items": {
+        "type": "object",
+        "properties": {
+          "allergen": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": "string"
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "mild",
+              "moderate",
+              "severe"
+            ]
+          }
+        }
+      }
+    },
+    "chronic_conditions": {
+      "type": "array",
+      "description": "Chronic conditions",
+      "items": {
+        "type": "object",
+        "properties": {
+          "condition": {
+            "type": "string"
+          },
+          "diagnosed_year": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "last_updated_by": {
+      "type": "string",
+      "description": "Name of clinician who last updated"
+    }
+  },
+  "required": [
+    "patient_id"
+  ]
+}

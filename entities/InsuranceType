@@ -1,0 +1,31 @@
+{
+  "name": "InsuranceType",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Insurance provider name"
+    },
+    "plan_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "e.g. HMO, PPO"
+    },
+    "clinic_id": {
+      "type": "string",
+      "description": "ClinicSettings ID this belongs to"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

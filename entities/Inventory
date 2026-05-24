@@ -1,0 +1,78 @@
+{
+  "name": "Inventory",
+  "type": "object",
+  "properties": {
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "hearing_aid",
+        "accessory",
+        "battery",
+        "dome",
+        "tube",
+        "other"
+      ],
+      "default": "hearing_aid"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "serial_number": {
+      "type": "string"
+    },
+    "ear_side": {
+      "type": "string",
+      "enum": [
+        "left",
+        "right",
+        "n/a"
+      ],
+      "default": "n/a"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_stock",
+        "fitted",
+        "loaner",
+        "repair",
+        "returned",
+        "lost"
+      ],
+      "default": "in_stock"
+    },
+    "patient_id": {
+      "type": "string",
+      "description": "Linked patient if fitted"
+    },
+    "patient_name": {
+      "type": "string"
+    },
+    "appointment_id": {
+      "type": "string",
+      "description": "Fitting appointment"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "warranty_expiry": {
+      "type": "string",
+      "format": "date"
+    },
+    "cost": {
+      "type": "number"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_type",
+    "brand",
+    "model"
+  ]
+}

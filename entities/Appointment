@@ -1,0 +1,104 @@
+{
+  "name": "Appointment",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string",
+      "description": "Patient record ID"
+    },
+    "patient_name": {
+      "type": "string"
+    },
+    "patient_email": {
+      "type": "string",
+      "description": "Patient email for reminders"
+    },
+    "provider_email": {
+      "type": "string",
+      "description": "Audiologist email"
+    },
+    "provider_name": {
+      "type": "string"
+    },
+    "date_time": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "duration_minutes": {
+      "type": "number",
+      "default": 30
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "initial_evaluation",
+        "follow_up",
+        "hearing_aid_fitting",
+        "hearing_aid_adjustment",
+        "tinnitus_consultation",
+        "ear_cleaning",
+        "hearing_test",
+        "other"
+      ],
+      "default": "follow_up"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "scheduled",
+        "confirmed",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "no_show",
+        "pending_patient_acceptance",
+        "reschedule_requested",
+        "reschedule_pending_staff"
+      ],
+      "default": "scheduled"
+    },
+    "visit_reason": {
+      "type": "string",
+      "description": "Patient's reason for visiting"
+    },
+    "reminder_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a 24h reminder was sent"
+    },
+    "patient_confirmed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether patient confirmed via reminder"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "room": {
+      "type": "string"
+    },
+    "doctor_response": {
+      "type": "string",
+      "description": "Doctor's note or message back to the patient"
+    },
+    "suggested_datetime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Alternative time suggested by doctor"
+    },
+    "patient_requested_datetime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Patient's requested reschedule time"
+    },
+    "patient_reschedule_reason": {
+      "type": "string",
+      "description": "Reason patient wants to reschedule"
+    }
+  },
+  "required": [
+    "patient_id",
+    "patient_name",
+    "date_time"
+  ]
+}

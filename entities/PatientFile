@@ -1,0 +1,36 @@
+{
+  "name": "PatientFile",
+  "type": "object",
+  "properties": {
+    "patient_id": {
+      "type": "string"
+    },
+    "folder_name": {
+      "type": "string",
+      "description": "User-named folder"
+    },
+    "file_url": {
+      "type": "string",
+      "description": "Uploaded file URL"
+    },
+    "file_name": {
+      "type": "string",
+      "description": "Display name for file"
+    },
+    "file_type": {
+      "type": "string",
+      "description": "mime type or extension"
+    },
+    "uploaded_by": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patient_id",
+    "folder_name",
+    "file_url"
+  ]
+}
