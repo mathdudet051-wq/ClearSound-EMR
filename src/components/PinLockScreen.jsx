@@ -1,51 +1,36 @@
-import { db } from "@/api/base44Client";
-
 import React, { useState, useEffect, useRef } from 'react';
-
+import { useAuth } from '@/lib/AuthContext';
+import { db } from '@/api/base44Client';
 import { hashPin, markPinVerified } from '@/lib/pinUtils';
 import { Ear, AlertCircle } from 'lucide-react';
 
 export default function PinLockScreen({ onUnlocked, onNoPinSet }) {
+  const { user, logout } = useAuth();
   const [pin, setPin] = useState(['', '', '', '']);
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
   const [userEmail, setUserEmail] = useState('');
-  const [hasPin, setHasPin] = useState(null); // null=loading
+  const [hasPin, setHasPin] = useState(null);
   const inputRefs = [useRef(), useRef(), useRef(), useRef()];
 
   useEffect(() => {
     const init = async () => {
-      const u = await db.auth.me();
+      const u = user;
+      if (!u) { onNoPinSet?.(); return; }
 
-      // Patients never go through PIN
-      if (u.role === 'patient') {
-        markPinVerified();
-        onNoPinSet?.();
-        return;
-      }
-
-      // Admins: check if clinic requires PIN for them
       if (u.role === 'admin') {
         const settings = await db.entities.ClinicSettings.list().catch(() => []);
         const adminPinRequired = settings[0]?.admin_pin_required === true;
-        if (!adminPinRequired) {
-          markPinVerified();
-          onNoPinSet?.();
-          return;
-        }
+        if (!adminPinRequired) { markPinVerified(); onNoPinSet?.(); return; }
       }
 
       setUserEmail(u.email);
       const records = await db.entities.StaffPin.filter({ user_email: u.email });
-      if (records.length === 0) {
-        markPinVerified();
-        onNoPinSet?.();
-      } else {
-        setHasPin(true);
-      }
+      if (records.length === 0) { markPinVerified(); onNoPinSet?.(); }
+      else setHasPin(true);
     };
     init();
-  }, []);
+  }, [user]);
 
   const handleDigit = (idx, val) => {
     if (!/^\d?$/.test(val)) return;
@@ -58,9 +43,7 @@ export default function PinLockScreen({ onUnlocked, onNoPinSet }) {
   };
 
   const handleKeyDown = (idx, e) => {
-    if (e.key === 'Backspace' && !pin[idx] && idx > 0) {
-      inputRefs[idx - 1].current?.focus();
-    }
+    if (e.key === 'Backspace' && !pin[idx] && idx > 0) inputRefs[idx - 1].current?.focus();
   };
 
   const submitPin = async (digits) => {
@@ -96,7 +79,6 @@ export default function PinLockScreen({ onUnlocked, onNoPinSet }) {
         </div>
         <h1 className="text-2xl font-bold text-foreground mb-1">ClearSound</h1>
         <p className="text-sm text-muted-foreground mb-8">Enter your 4-digit PIN to continue</p>
-
         <div className="flex justify-center gap-3 mb-6">
           {pin.map((digit, idx) => (
             <input
@@ -116,24 +98,17 @@ export default function PinLockScreen({ onUnlocked, onNoPinSet }) {
             />
           ))}
         </div>
-
         {error && (
           <div className="flex items-center justify-center gap-1.5 text-destructive text-sm mb-4">
-            <AlertCircle className="w-4 h-4" />
-            {error}
+            <AlertCircle className="w-4 h-4" /> {error}
           </div>
         )}
-
         {checking && (
           <div className="flex justify-center">
             <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
           </div>
         )}
-
-        <button
-          className="mt-6 text-xs text-muted-foreground hover:text-foreground underline"
-          onClick={() => db.auth.logout()}
-        >
+        <button className="mt-6 text-xs text-muted-foreground hover:text-foreground underline" onClick={logout}>
           Sign out
         </button>
       </div>

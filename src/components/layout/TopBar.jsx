@@ -1,6 +1,6 @@
-import { db } from "@/api/base44Client";
-
 import React, { useState, useEffect } from 'react';
+import { useAuth } from '@/lib/AuthContext';
+import { db } from '@/api/base44Client';
 import { Bell, Search, ChevronDown, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -15,20 +15,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useRealtimeQuery } from '@/hooks/useRealtimeQuery';
 
 export default function TopBar({ title, subtitle, actions }) {
-  const [user, setUser] = useState(null);
+  const { user, logout } = useAuth();
   const [dismissedIds, setDismissedIds] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem('dismissed_notifications') || '[]'); } catch { return []; }
   });
-
-  const loadUser = () => db.auth.me().then(setUser).catch(() => {});
-
-  useEffect(() => {
-    loadUser();
-    // Re-load user when name is updated from Settings
-    const handler = () => loadUser();
-    window.addEventListener('user-updated', handler);
-    return () => window.removeEventListener('user-updated', handler);
-  }, []);
 
   const { data: appointments = [] } = useQuery({
     queryKey: ['appointments-notifications'],
@@ -178,7 +168,7 @@ export default function TopBar({ title, subtitle, actions }) {
             <div className="px-3 py-2 text-xs text-muted-foreground border-b border-border mb-1">
               {user?.email}
             </div>
-            <button className="w-full text-left px-3 py-1.5 text-sm hover:bg-muted rounded transition-colors" onClick={() => db.auth.logout()}>
+            <button className="w-full text-left px-3 py-1.5 text-sm hover:bg-muted rounded transition-colors" onClick={logout}>
               Sign Out
             </button>
           </DropdownMenuContent>

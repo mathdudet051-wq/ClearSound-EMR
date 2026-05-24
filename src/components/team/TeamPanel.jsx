@@ -1,6 +1,5 @@
-import { db } from "@/api/base44Client";
-
 import React, { useState } from 'react';
+import { db } from '@/api/base44Client';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';

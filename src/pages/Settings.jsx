@@ -1,6 +1,6 @@
-import { db } from "@/api/base44Client";
-
 import React, { useState, useEffect } from 'react';
+import { db } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import TopBar from '../components/layout/TopBar';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -17,6 +17,7 @@ import PinManagementPanel from '../components/settings/PinManagementPanel';
 import { useToast } from '@/components/ui/use-toast';
 
 export default function Settings() {
+  const { user: authUser, updateMe } = useAuth();
   const [user, setUser] = useState(null);
   const [editingName, setEditingName] = useState(false);
   const [nameForm, setNameForm] = useState('');
@@ -30,7 +31,7 @@ export default function Settings() {
   const { toast } = useToast();
 
   useEffect(() => {
-    db.auth.me().then(u => { setUser(u); setNameForm(u?.full_name || ''); }).catch(() => {});
+    if (authUser) { setUser(authUser); setNameForm(authUser?.full_name || ''); }
     db.entities.ClinicSettings.list().then(records => {
       if (records.length > 0) {
         const r = records[0];
@@ -88,11 +89,10 @@ export default function Settings() {
   const handleSaveName = async () => {
     if (!nameForm.trim()) return;
     setSavingName(true);
-    await db.auth.updateMe({ full_name: nameForm.trim() });
-    setUser(prev => ({ ...prev, full_name: nameForm.trim() }));
+    const updated = await updateMe({ full_name: nameForm.trim() });
+    setUser(updated);
     setSavingName(false);
     setEditingName(false);
-    window.dispatchEvent(new Event('user-updated'));
     toast({ title: 'Name updated!' });
   };
 

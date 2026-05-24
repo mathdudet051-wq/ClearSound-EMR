@@ -1,8 +1,6 @@
-import { db } from "@/api/base44Client";
-
 import React, { useState } from 'react';
-import { useRealtimeQuery } from '@/hooks/useRealtimeQuery';
 import { useQuery } from '@tanstack/react-query';
+import { db } from '@/api/base44Client';
 
 import TopBar from '../components/layout/TopBar';
 import StatCard from '../components/dashboard/StatCard';
@@ -17,24 +15,11 @@ import { Button } from '@/components/ui/button';
 export default function Dashboard() {
   const [layout, setLayout] = React.useState(() => localStorage.getItem('dashboardLayout') || 'standard');
 
-  // Create pending clinic and make user admin (set before login on PatientPortalLogin page)
-  React.useEffect(() => {
-    const pending = sessionStorage.getItem('pending_clinic');
-    if (pending) {
-      sessionStorage.removeItem('pending_clinic');
-      db.entities.ClinicSettings.create(JSON.parse(pending)).catch(() => {});
-      db.auth.updateMe({ role: 'admin' }).catch(() => {});
-    }
-  }, []);
-
   const toggleLayout = () => {
     const next = layout === 'standard' ? 'boxes' : 'standard';
     setLayout(next);
     localStorage.setItem('dashboardLayout', next);
   };
-
-  useRealtimeQuery('Patient', 'patients');
-  useRealtimeQuery('Appointment', 'appointments');
 
   const { data: patients = [], isLoading: pLoading } = useQuery({
     queryKey: ['patients'],
