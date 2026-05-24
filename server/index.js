@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRouter from './routes/auth.js';
 import patientsRouter from './routes/patients.js';
 import appointmentsRouter from './routes/appointments.js';
+import emailRouter from './routes/email.js';
 import { TABLES, createGenericRouter } from './routes/generic.js';
 
 const app = express();
@@ -19,6 +20,7 @@ app.get('/api/health', (req, res) => res.json({ status: 'ok', timestamp: new Dat
 app.use('/api/auth', authRouter);
 app.use('/api/patients', patientsRouter);
 app.use('/api/appointments', appointmentsRouter);
+app.use('/api/email', emailRouter);
 
 for (const [name, config] of Object.entries(TABLES)) {
   app.use(`/api/${name}`, createGenericRouter(name, config));

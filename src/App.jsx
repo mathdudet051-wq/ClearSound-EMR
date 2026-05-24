@@ -2,12 +2,14 @@ import React from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
-import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Route, Routes, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import AppLayout from './components/layout/AppLayout';
 import PinLockScreen from './components/PinLockScreen';
 import { isPinSessionValid } from './lib/pinUtils';
+import PatientPortalLogin from './pages/PatientPortalLogin';
 import Login from './pages/Login';
+import PatientPortal from './pages/PatientPortal';
 import Dashboard from './pages/Dashboard';
 import Patients from './pages/Patients';
 import PatientDetail from './pages/PatientDetail';
@@ -17,8 +19,11 @@ import Messages from './pages/Messages';
 import Settings from './pages/Settings';
 import Billing from './pages/Billing';
 
-const AuthenticatedApp = () => {
+const STAFF_ROLES = ['admin', 'audiologist', 'front_desk', 'billing'];
+
+const AppRoutes = () => {
   const { isLoadingAuth, isAuthenticated, user } = useAuth();
+  const location = useLocation();
   const [pinVerified, setPinVerified] = React.useState(() => isPinSessionValid());
 
   if (isLoadingAuth) {
@@ -29,18 +34,46 @@ const AuthenticatedApp = () => {
     );
   }
 
-  if (!isAuthenticated) {
-    return <Login />;
-  }
-
-  if (!pinVerified && user) {
-    return <PinLockScreen onUnlocked={() => setPinVerified(true)} onNoPinSet={() => setPinVerified(true)} />;
-  }
+  const isStaff = isAuthenticated && STAFF_ROLES.includes(user?.role);
+  const isPatient = isAuthenticated && user?.role === 'patient';
 
   return (
     <Routes>
-      <Route element={<AppLayout />}>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Public landing — staff/patient chooser */}
+      <Route path="/" element={
+        !isAuthenticated ? <PatientPortalLogin /> :
+        isStaff ? <Navigate to="/dashboard" replace /> :
+        <Navigate to="/patient-portal/dashboard" replace />
+      } />
+
+      {/* Login page (reached from PatientPortalLogin with ?redirect=&role=) */}
+      <Route path="/login" element={
+        !isAuthenticated ? <Login /> :
+        isStaff ? <Navigate to="/dashboard" replace /> :
+        <Navigate to="/patient-portal/dashboard" replace />
+      } />
+
+      {/* Patient portal */}
+      <Route path="/patient-portal/dashboard" element={
+        !isAuthenticated
+          ? <Navigate to="/login?redirect=/patient-portal/dashboard&role=patient" replace />
+          : isStaff
+          ? <Navigate to="/dashboard" replace />
+          : !pinVerified
+          ? <PinLockScreen onUnlocked={() => setPinVerified(true)} onNoPinSet={() => setPinVerified(true)} />
+          : <PatientPortal />
+      } />
+
+      {/* Staff routes */}
+      <Route element={
+        !isAuthenticated
+          ? <Navigate to={`/login?redirect=${location.pathname}`} replace />
+          : isPatient
+          ? <Navigate to="/patient-portal/dashboard" replace />
+          : !pinVerified
+          ? <PinLockScreen onUnlocked={() => setPinVerified(true)} onNoPinSet={() => setPinVerified(true)} />
+          : <AppLayout />
+      }>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/patients" element={<Patients />} />
         <Route path="/patients/:id" element={<PatientDetail />} />
@@ -50,7 +83,12 @@ const AuthenticatedApp = () => {
         <Route path="/billing" element={<Billing />} />
         <Route path="/settings" element={<Settings />} />
       </Route>
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+
+      <Route path="*" element={
+        !isAuthenticated ? <Navigate to="/" replace /> :
+        isStaff ? <Navigate to="/dashboard" replace /> :
+        <Navigate to="/patient-portal/dashboard" replace />
+      } />
     </Routes>
   );
 };
@@ -60,7 +98,7 @@ function App() {
     <AuthProvider>
       <QueryClientProvider client={queryClientInstance}>
         <Router>
-          <AuthenticatedApp />
+          <AppRoutes />
         </Router>
         <Toaster />
       </QueryClientProvider>

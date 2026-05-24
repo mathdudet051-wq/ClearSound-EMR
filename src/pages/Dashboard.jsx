@@ -15,6 +15,18 @@ import { Button } from '@/components/ui/button';
 export default function Dashboard() {
   const [layout, setLayout] = React.useState(() => localStorage.getItem('dashboardLayout') || 'standard');
 
+  // If staff created a new clinic on the landing page, save it now
+  React.useEffect(() => {
+    const pending = sessionStorage.getItem('pending_clinic');
+    if (pending) {
+      sessionStorage.removeItem('pending_clinic');
+      try {
+        const data = JSON.parse(pending);
+        db.entities.ClinicSettings.create(data).catch(() => {});
+      } catch {}
+    }
+  }, []);
+
   const toggleLayout = () => {
     const next = layout === 'standard' ? 'boxes' : 'standard';
     setLayout(next);

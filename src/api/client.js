@@ -50,6 +50,7 @@ export const api = {
     me: () => request('GET', '/auth/me'),
     updateMe: (data) => request('PATCH', '/auth/me', data),
     getUsers: () => request('GET', '/auth/users'),
+    updateUserRole: (id, role) => request('PATCH', `/auth/users/${id}/role`, { role }),
     logout: () => {
       localStorage.removeItem('auth_token');
       window.location.href = '/';

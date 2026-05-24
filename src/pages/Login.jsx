@@ -1,9 +1,15 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/AuthContext';
-import { Ear, Shield, Lock, Activity } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Ear, Shield, Lock, Activity, ChevronLeft } from 'lucide-react';
 
-export default function Login({ onLoginSuccess }) {
+export default function Login() {
   const { login, register } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirect = searchParams.get('redirect') || '/dashboard';
+  const role = searchParams.get('role'); // 'patient' or 'staff'
+
   const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -11,18 +17,27 @@ export default function Login({ onLoginSuccess }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
+  const isPatientFlow = role === 'patient';
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
+      let user;
       if (mode === 'login') {
-        await login(email, password);
+        user = await login(email, password);
       } else {
         if (!fullName.trim()) { setError('Full name is required'); setLoading(false); return; }
-        await register(email, password, fullName);
+        user = await register(email, password, fullName);
       }
-      if (onLoginSuccess) onLoginSuccess();
+      // Route based on actual role returned
+      const staffRoles = ['admin', 'audiologist', 'front_desk', 'billing'];
+      if (staffRoles.includes(user?.role)) {
+        navigate('/dashboard', { replace: true });
+      } else {
+        navigate('/patient-portal/dashboard', { replace: true });
+      }
     } catch (err) {
       setError(err.message || 'Something went wrong');
     } finally {
@@ -35,7 +50,14 @@ export default function Login({ onLoginSuccess }) {
       <div className="absolute top-[-120px] right-[-80px] w-[500px] h-[500px] rounded-full bg-cyan-500/8 blur-3xl pointer-events-none" />
       <div className="absolute bottom-[-100px] left-[-60px] w-[400px] h-[400px] rounded-full bg-blue-700/8 blur-3xl pointer-events-none" />
 
-      <div className="flex flex-col items-center mb-8 z-10">
+      {/* Back to chooser */}
+      <div className="w-full max-w-md z-10 mb-4">
+        <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white transition-colors">
+          <ChevronLeft className="w-3.5 h-3.5" /> Back
+        </button>
+      </div>
+
+      <div className="flex flex-col items-center mb-6 z-10">
         <div className="relative mb-4">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 flex items-center justify-center shadow-2xl shadow-cyan-500/40">
             <Ear className="w-8 h-8 text-white" />
@@ -45,7 +67,9 @@ export default function Login({ onLoginSuccess }) {
           </div>
         </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">ClearSound EMR</h1>
-        <p className="text-xs text-slate-400 mt-1.5 tracking-[0.2em] uppercase font-medium">Hearing Care Management</p>
+        <p className="text-xs text-slate-400 mt-1.5 tracking-[0.2em] uppercase font-medium">
+          {isPatientFlow ? 'Patient Portal' : 'Staff Sign In'}
+        </p>
       </div>
 
       <div className="w-full max-w-md z-10">
@@ -69,25 +93,23 @@ export default function Login({ onLoginSuccess }) {
                   type="text"
                   value={fullName}
                   onChange={e => setFullName(e.target.value)}
-                  placeholder="Dr. Jane Smith"
+                  placeholder={isPatientFlow ? 'Your full name' : 'Dr. Jane Smith'}
                   className="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition-colors"
                   required
                 />
               </div>
             )}
-
             <div>
               <label className="text-xs font-medium text-slate-300 mb-1.5 block">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
-                placeholder="you@clinic.com"
+                placeholder={isPatientFlow ? 'your@email.com' : 'you@clinic.com'}
                 className="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-500 px-4 py-2.5 text-sm focus:outline-none focus:border-cyan-400 transition-colors"
                 required
               />
             </div>
-
             <div>
               <label className="text-xs font-medium text-slate-300 mb-1.5 block">Password</label>
               <input
@@ -110,7 +132,11 @@ export default function Login({ onLoginSuccess }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-2xl font-semibold text-sm transition-all shadow-lg text-white bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 disabled:opacity-60 mt-2"
+              className={`w-full py-3 rounded-2xl font-semibold text-sm transition-all shadow-lg text-white disabled:opacity-60 mt-2 ${
+                isPatientFlow
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 shadow-blue-500/20'
+                  : 'bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 shadow-cyan-500/20'
+              }`}
             >
               {loading ? 'Please wait…' : mode === 'login' ? 'Sign In →' : 'Create Account →'}
             </button>
