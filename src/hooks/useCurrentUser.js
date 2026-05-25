@@ -3,12 +3,12 @@ import { useAuth } from '@/lib/AuthContext';
 export function useCurrentUser() {
   const { user } = useAuth();
 
-  const isAdmin = user?.role === 'admin';
-  const isAudiologist = user?.role === 'audiologist' || user?.role === 'admin';
-  const isFrontDesk = user?.role === 'front_desk' || user?.role === 'admin';
-  const isBilling = user?.role === 'billing' || user?.role === 'admin';
-  const isPatient = user?.role === 'patient';
-  const isStaff = !isPatient && !!user;
+  const isAdmin     = user?.role === 'admin'      || user?.role === 'staff';
+  const isAudiologist = user?.role === 'audiologist' || user?.role === 'admin' || user?.role === 'staff';
+  const isFrontDesk = user?.role === 'front_desk' || user?.role === 'admin'    || user?.role === 'staff';
+  const isBilling   = user?.role === 'billing'    || user?.role === 'admin'    || user?.role === 'staff';
+  const isPatient   = user?.role === 'patient';
+  const isStaff     = !isPatient && !!user;
 
   const can = {
     viewPatients:     isAdmin || isAudiologist || isFrontDesk,
