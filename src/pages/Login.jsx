@@ -32,7 +32,7 @@ export default function Login() {
         user = await register(email, password, fullName);
       }
       // Route based on actual role returned
-      const staffRoles = ['admin', 'audiologist', 'front_desk', 'billing'];
+      const staffRoles = ['admin', 'audiologist', 'front_desk', 'billing', 'staff'];
       if (staffRoles.includes(user?.role)) {
         navigate('/dashboard', { replace: true });
       } else {

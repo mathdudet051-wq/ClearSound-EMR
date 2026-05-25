@@ -19,7 +19,7 @@ import Messages from './pages/Messages';
 import Settings from './pages/Settings';
 import Billing from './pages/Billing';
 
-const STAFF_ROLES = ['admin', 'audiologist', 'front_desk', 'billing'];
+const STAFF_ROLES = ['admin', 'audiologist', 'front_desk', 'billing', 'staff'];
 
 const AppRoutes = () => {
   const { isLoadingAuth, isAuthenticated, user } = useAuth();
