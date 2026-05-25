@@ -62,9 +62,47 @@ export default function Messages() {
   const handleSend = async () => {
     if (!composeForm.recipient_email || !composeForm.content) return;
     setIsSendingEmail(true);
+    try {
+      const user = await db.auth.me();
+      // Save to in-app message log
+      await createMutation.mutateAsync(composeForm);
 
-    await createMutation.mutateAsync(composeForm);
+      // Send real email via backend
+      const senderName = user?.full_name || user?.email || 'ClearSound Clinic';
+      const html = `
+        <div style="font-family:Inter,sans-serif;max-width:560px;margin:0 auto;background:#ffffff;">
+          <div style="background:linear-gradient(135deg,#0891b2,#0e7490);padding:28px 24px;border-radius:12px 12px 0 0;">
+            <h1 style="color:#fff;margin:0;font-size:18px;font-weight:700;">ClearSound Hearing Center</h1>
+            <p style="color:#cffafe;margin:4px 0 0;font-size:12px;">Secure Message</p>
+          </div>
+          <div style="padding:24px;">
+            <p style="color:#475569;font-size:13px;margin:0 0 4px;">Message from <strong style="color:#0f172a;">${senderName}</strong>:</p>
+            ${composeForm.subject ? `<h2 style="font-size:16px;color:#0f172a;margin:12px 0 8px;">${composeForm.subject}</h2>` : ''}
+            <div style="background:#f8fafc;border-left:3px solid #0891b2;padding:14px 16px;border-radius:0 8px 8px 0;margin:12px 0;">
+              <p style="font-size:14px;color:#0f172a;margin:0;white-space:pre-wrap;">${composeForm.content}</p>
+            </div>
+            ${composeForm.is_urgent ? '<p style="color:#dc2626;font-size:12px;font-weight:600;margin-top:12px;">⚠ This message is marked URGENT</p>' : ''}
+          </div>
+          <div style="background:#f8fafc;border-top:1px solid #e2e8f0;padding:14px 24px;border-radius:0 0 12px 12px;text-align:center;">
+            <p style="color:#94a3b8;font-size:11px;margin:0;">ClearSound Hearing Center · Secure Patient Communication</p>
+          </div>
+        </div>`;
 
+      await fetch('/api/email/send', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`,
+        },
+        body: JSON.stringify({
+          to: composeForm.recipient_email,
+          subject: composeForm.subject || `Message from ${senderName} – ClearSound Hearing`,
+          html,
+        }),
+      });
+    } catch (err) {
+      console.warn('[Messages] Send error:', err.message);
+    }
     setIsSendingEmail(false);
     setShowCompose(false);
     setComposeForm({ recipient_email: '', subject: '', content: '', is_urgent: false });
