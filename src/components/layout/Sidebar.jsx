@@ -4,13 +4,13 @@ import { LayoutDashboard, Users, Calendar, FileText, Settings, Ear, MessageSquar
 import { useCurrentUser } from '@/hooks/useCurrentUser';
 
 const navItems = [
-  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'audiologist', 'front_desk', 'billing'] },
-  { path: '/patients', label: 'Patients', icon: Users, roles: ['admin', 'audiologist', 'front_desk'] },
-  { path: '/appointments', label: 'Appointments', icon: Calendar, roles: ['admin', 'audiologist', 'front_desk'] },
-  { path: '/clinical-notes', label: 'Clinical Notes', icon: FileText, roles: ['admin', 'audiologist'] },
-  { path: '/messages', label: 'Messages', icon: MessageSquare, roles: ['admin', 'audiologist', 'front_desk', 'billing'] },
-  { path: '/billing', label: 'Billing', icon: Receipt, roles: ['admin', 'billing', 'front_desk'] },
-  { path: '/settings', label: 'Settings', icon: Settings, roles: ['admin'] },
+  { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'audiologist', 'front_desk', 'billing', 'staff'] },
+  { path: '/patients', label: 'Patients', icon: Users, roles: ['admin', 'audiologist', 'front_desk', 'staff'] },
+  { path: '/appointments', label: 'Appointments', icon: Calendar, roles: ['admin', 'audiologist', 'front_desk', 'staff'] },
+  { path: '/clinical-notes', label: 'Clinical Notes', icon: FileText, roles: ['admin', 'audiologist', 'staff'] },
+  { path: '/messages', label: 'Messages', icon: MessageSquare, roles: ['admin', 'audiologist', 'front_desk', 'billing', 'staff'] },
+  { path: '/billing', label: 'Billing', icon: Receipt, roles: ['admin', 'billing', 'front_desk', 'staff'] },
+  { path: '/settings', label: 'Settings', icon: Settings, roles: ['admin', 'staff'] },
 ];
 
 export default function Sidebar() {
